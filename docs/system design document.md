@@ -1,33 +1,51 @@
-# System Design (Initial Draft)
+# System Design (Level 2)
 
 ## 1. Overview
 
-The system takes a Job Description (JD) and multiple resumes, processes them, and evaluates candidates based on multiple scoring metrics. The goal is to help in shortlisting candidates efficiently using AI-based analysis.
+The system evaluates resumes against a Job Description (JD) using AI-assisted processing. It extracts structured information from unstructured resumes and computes multi-dimensional scores to assist in candidate shortlisting.
 
 ---
 
 ## 2. Input
 
-* Job Description (text)
-* Multiple resumes (PDF or text)
-* Optional: links like GitHub / LinkedIn
+* Job Description (plain text)
+* Resumes (PDF / text)
+* Optional metadata (GitHub / LinkedIn links)
 
 ---
 
-## 3. Processing Flow
+## 3. High-Level Flow
 
-1. Parse resumes and JD to extract raw text
-2. Convert unstructured text into structured JSON using LLM
-3. Store/process JD once in memory
-4. Compare each resume with JD
-5. Perform similarity checks and evaluation
-6. Generate scores for each candidate
+```id="flow123"
+JD + Resumes
+      ↓
+Text Extraction (Parser)
+      ↓
+Structured Data Extraction (LLM)
+      ↓
+Skill & Data Normalization
+      ↓
+Scoring Engine
+      ↓
+Explanation Generator
+      ↓
+Final Output
+```
 
 ---
 
-## 4. Structured Data (Example)
+## 4. Data Processing Strategy
 
-```json
+### Step 1: Text Extraction
+
+* Extract raw text from PDF resumes
+* Handle inconsistent formatting
+
+### Step 2: Structured Extraction (LLM)
+
+Convert raw text into structured JSON:
+
+```json id="json123"
 {
   "skills": [],
   "experience": [],
@@ -36,46 +54,88 @@ The system takes a Job Description (JD) and multiple resumes, processes them, an
 }
 ```
 
----
+### Step 3: Normalization
 
-## 5. Scoring Metrics
-
-* **Exact Match**
-
-  * Direct match between JD skills and resume skills
-
-* **Similarity**
-
-  * Semantic similarity between skills (e.g., Kafka ~ Kinesis)
-
-* **Achievement**
-
-  * Based on measurable impact (numbers, results)
-
-* **Ownership**
-
-  * Based on keywords like “led”, “built”, “designed”
+* Convert text to lowercase
+* Remove duplicates
+* Standardize skill names
 
 ---
 
-## 6. Output
+## 5. Similarity Strategy
 
-```json
+* Use semantic similarity to compare JD skills and resume skills
+* Approach:
+
+  * Convert skills into embeddings
+  * Compute similarity using cosine similarity
+* Helps detect related technologies:
+
+  * Example: Kafka ≈ AWS Kinesis
+
+---
+
+## 6. Scoring Logic
+
+### Exact Match
+
+* Ratio of directly matching skills between JD and resume
+
+### Similarity Score
+
+* Based on semantic similarity between skill sets
+
+### Achievement Score
+
+* Detect presence of measurable impact:
+
+  * Numbers (%, metrics)
+  * Action-oriented statements
+
+### Ownership Score
+
+* Detect leadership/initiative keywords:
+
+  * “led”, “built”, “designed”
+
+---
+
+## 7. Explainability
+
+For each score, generate a short explanation:
+
+* Exact → matched vs missing skills
+* Similarity → related technologies identified
+* Achievement → presence/absence of quantified impact
+* Ownership → evidence of leadership
+
+---
+
+## 8. Output Format
+
+```json id="out123"
 {
   "scores": {
-    "exact": 0,
-    "similarity": 0,
-    "achievement": 0,
-    "ownership": 0
+    "exact": 0.0,
+    "similarity": 0.0,
+    "achievement": 0.0,
+    "ownership": 0.0
   },
-  "explanations": {}
+  "explanations": {
+    "exact": "",
+    "similarity": "",
+    "achievement": "",
+    "ownership": ""
+  }
 }
 ```
 
 ---
 
-## 7. Basic Idea for Explainability
+## 9. Initial Design Decisions
 
-System should explain why a score is given (e.g., missing skills, similar technologies used, lack of measurable impact).
+* Use in-memory processing instead of database
+* Focus on scoring engine (core module)
+* Use LLM for extraction and explanation only
 
 ---
